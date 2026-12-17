@@ -1,0 +1,102 @@
+MOVIE TICKET BOOKING SYSTEM (C++) - CODE EXPLANATION
+
+PROGRAM IDEA
+The program asks for a movie title, ticket price, customer name and number of tickets. It prints the booking details with the total price, then a second total after a $5 discount.
+
+Concepts used: Inheritance, Polymorphism (virtual functions), Function Overloading, Virtual Destructor, Constructor Initialization List, const member functions.
+
+
+1) PARENT CLASS: Movie
+
+Data members (protected, so the child class can use them):
+- title (string): the name of the movie.
+- pricePerTicket (double): the price of one ticket.
+
+Member functions:
+
+Movie(const string& title, double pricePerTicket)
+Constructor. It uses an initialization list (: title(title), pricePerTicket(pricePerTicket)) to set the members directly when the object is created. The string is passed by const reference to avoid copying it.
+
+virtual ~Movie()
+Virtual destructor. Prints a message when the object is destroyed. Being virtual ensures the child's destructor also runs when an object is destroyed through a parent pointer.
+
+double getTotal(int count) const
+Returns pricePerTicket * count (total without discount). The word const after the parentheses means the function does not change the object.
+
+double getTotal(int count, double discount) const
+Returns the total minus the discount. It reuses the first getTotal function. Two functions with the same name but different parameters is Function Overloading.
+
+virtual void showInfo() const
+Prints the movie title and ticket price. Being virtual allows the child class to replace it.
+
+
+2) CHILD CLASS: Booking
+
+Booking inherits from Movie (class Booking : public Movie), so it gets title, pricePerTicket and the public functions.
+
+Data members (private):
+- buyerName (string): the customer's name.
+- ticketCount (int): the number of tickets booked.
+
+Member functions:
+
+Booking(const string& title, double pricePerTicket, const string& buyerName, int ticketCount)
+Constructor. Its initialization list calls the parent constructor Movie(title, pricePerTicket) and sets its own members.
+
+~Booking() override
+Destructor. Prints a message when the booking object is destroyed.
+
+void showInfo() const override
+Replaces the parent version. Prints the customer name, then calls Movie::showInfo() to print the title and price (this reuses the parent code instead of repeating it), then prints the number of tickets and the total price. The override keyword makes the compiler check that a matching virtual function exists in the parent.
+
+int getTicketCount() const
+Returns the number of tickets. It is needed because ticketCount is private and main() cannot read it directly.
+
+
+3) THE main() FUNCTION STEP BY STEP
+
+1. const double DISCOUNT = 5.0; stores the discount value in one place.
+2. Declare variables: title, buyerName, pricePerTicket, ticketCount.
+3. getline(cin, title) reads the full movie title, including spaces.
+4. cin >> pricePerTicket reads the price.
+5. cin.ignore() discards the leftover newline in the input buffer. Without it, the next getline would read an empty line.
+6. getline(cin, buyerName) reads the customer name.
+7. cin >> ticketCount reads the number of tickets.
+8. Booking booking(...) creates the object.
+9. Movie* movie = &booking; creates a parent-type pointer that points to a child object.
+10. movie->showInfo(); because the function is virtual, the Booking version runs, not the Movie version. This is Polymorphism.
+11. booking.getTotal(booking.getTicketCount(), DISCOUNT) calls the overloaded version with the discount.
+12. When main ends, the Booking destructor runs first, then the Movie destructor.
+
+
+4) SAMPLE RUN
+
+===== Movie Ticket Booking System =====
+Movie name: Avatar
+Ticket price: 12
+Customer name: Ahmed
+Number of tickets: 3
+
+===== Booking Details =====
+Customer: Ahmed
+Movie: Avatar
+Ticket Price: $12
+Tickets: 3
+Total: $36
+
+Total after $5 discount: $31
+
+Thank you for booking!
+Booking object destroyed.
+Movie object destroyed.
+
+
+5) CONCEPTS SUMMARY
+
+Inheritance: class Booking : public Movie
+Encapsulation: protected members in the parent, private members in the child
+Function Overloading: the two getTotal functions
+Polymorphism: virtual, override and the Movie* movie pointer
+Virtual Destructor: virtual ~Movie()
+Initialization List: : Movie(title, pricePerTicket)
+const Member Functions: getTotal, showInfo, getTicketCount
